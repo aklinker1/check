@@ -1,5 +1,30 @@
 # Changelog
 
+## v3.1.0
+
+[compare changes](https://github.com/aklinker1/check/compare/v3.0.2...v3.1.0)
+
+### 🚀 Features
+
+- Utilise cspell cache to speed up ([#15](https://github.com/aklinker1/check/pull/15))
+- **typescript**: `--runExternalCode` and `--build` support ([#16](https://github.com/aklinker1/check/pull/16))
+
+### 🏡 Chore
+
+- Fix formatting ([`a81be60`](https://github.com/aklinker1/check/commit/a81be60afd3661bcc73445c5eae2f44aeb72f3d3))
+- **typescript**: Refactor command generation ([`0e8db83`](https://github.com/aklinker1/check/commit/0e8db83f8e98c853adc2f729a7fd7c52f9766116))
+- Fix formatting ([`39813f8`](https://github.com/aklinker1/check/commit/39813f88495988ca310aec7fc9c64206f6d45529))
+
+### 🤖 CI
+
+- Update runners to `ubuntu-26.04` ([#17](https://github.com/aklinker1/check/pull/17))
+
+### ❤️ Contributors
+
+- [@suveshmoza](https://github.com/suveshmoza)
+- [@aklinker1](https://github.com/aklinker1)
+
+
 ## v3.0.2
 
 [compare changes](https://github.com/aklinker1/check/compare/v3.0.1...v3.0.2)
@@ -11,7 +36,6 @@
 ### ❤️ Contributors
 
 - [@aklinker1](https://github.com/aklinker1)
-
 
 ## v3.0.1
 
