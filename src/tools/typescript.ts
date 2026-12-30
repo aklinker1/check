@@ -8,34 +8,37 @@ import { debug, execAndParse } from "../utils";
 
 const ALLOWED_CONTENT_MAPPER_PACKAGES = ["@vue/content-mapper"];
 
-export const typescript: ToolDefinition = async ({ root, packageJson }): Promise<Tool> => {
-  const tsc = {
-    name: "TypeScript",
-    cmd: "tsc --noEmit --pretty false",
-    packageName: "typescript",
-  };
-  const vueTsc = {
-    name: "TypeScript (Vue)",
-    cmd: "vue-tsc --noEmit --pretty false",
-    packageName: "vue-tsc",
-  };
+const VUE_TSC = {
+  name: "Typescript (Vue)",
+  packageName: "vue-tsc",
+  bin: "vue-tsc",
+}
+const TYPESCRIPT = {
+  name: "Typescript",
+  packageName: "typescript",
+  bin: "tsc"
+}
 
-  const isVueTsc = packageJson.devDependencies?.[vueTsc.packageName] !== undefined;
+export const typescript: ToolDefinition = async ({ root, packageJson }): Promise<Tool> => {
+  const isVueTsc = packageJson.devDependencies?.[VUE_TSC.packageName] !== undefined;
   debug("TypeScript: Is vue-tsc installed? " + isVueTsc);
-  const mod = isVueTsc ? vueTsc : tsc;
 
   const { hasReferences, hasContentMappers } = await inspectTsconfig(root);
   debug("TypeScript: Has project references? " + hasReferences);
   debug("TypeScript: Has content mappers? " + hasContentMappers);
-  const flags = [
+
+  const selected = isVueTsc ? VUE_TSC : TYPESCRIPT;
+  const cmd = [
+    selected.bin,
     hasReferences ? "-b" : undefined,
     hasContentMappers ? "--runExternalCode" : undefined,
-  ].filter(Boolean);
-  const cmd = [mod.cmd, ...flags].join(" ");
+    "--noEmit",
+    "--pretty false",
+  ].filter(Boolean).join(" ");
 
   return {
-    name: mod.name,
-    packageName: mod.packageName,
+    name: selected.name,
+    packageName: selected.packageName,
     checkCommand: cmd,
     check: async () => execAndParse(cmd, root, parseOutput),
   };
