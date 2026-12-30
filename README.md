@@ -1,44 +1,89 @@
-# Check
+<div align="center">
 
-An opinionated CLI tool to run all your checks all at once. The command will only exit with code 0
-when no problems exist.
+# `@aklinker1/check`
+
+[![NPM Version](https://img.shields.io/npm/v/%40aklinker1%2Fcheck?logo=npm&labelColor=red&color=white)](https://www.npmjs.com/package/@aklinker1/check)
+[![Install Size](https://pkg-size.dev/badge/install/22026)](https://pkg-size.dev/@aklinker1%2Fcheck)
+
+Opinionated CLI that runs all your project's linters, formatters, and type checkers at once, with
+unified output.
 
 https://github.com/aklinker1/check/assets/10101283/c8089e5c-e25f-4f59-8897-d2a6f97a3139
 
+</div>
+
 ```sh
-pnpm i @aklinker1/check
+pnpm add -D @aklinker1/check
+bun  add -D @aklinker1/check
+npm  i   -D @aklinker1/check
+```
+
+## Usage
+
+Add a script to your `package.json`:
+
+```json
+{
+  "scripts": {
+    "check": "check"
+  }
+}
+```
+
+Then run it:
+
+```sh
 pnpm check
-pnpm check --fix
 ```
 
-To enable checks for any of the following modules, just install them:
+Run `check --help` to see a help message for the available commands and flags.
+
+`check` only exits with code `0` when no problems exist. Otherwise, the exit code is the number of
+problems found.
+
+## Features
+
+- 🔍 Auto-detects tools from your `devDependencies`, no config required
+- ⚡ Runs all tools in parallel
+- 🧩 Unified task list and problem output
+- 🤖 CI aware: fixes problems locally, check-only in CI
+- 🧠 Includes agent skills
+
+## Supported Tools
+
+To enable a tool, install it as a dev dependency. `check` runs any of the following tools listed in
+your `package.json`'s `devDependencies`:
+
+| Tool                                                              | Package            |
+| ----------------------------------------------------------------- | ------------------ |
+| [CSpell](https://cspell.org)                                      | `cspell`           |
+| [ESLint](https://eslint.org)                                      | `eslint`           |
+| [Markdownlint](https://github.com/igorshubovych/markdownlint-cli) | `markdownlint-cli` |
+| [Oxfmt](https://oxc.rs)                                           | `oxfmt`            |
+| [Oxlint](https://oxc.rs)                                          | `oxlint`           |
+| [Prettier](https://prettier.io)                                   | `prettier`         |
+| [Publint](https://publint.dev)                                    | `publint`          |
+| [rumdl](https://github.com/rvben/rumdl)                           | `rumdl`            |
+| [TypeScript](https://www.typescriptlang.org)                      | `typescript`       |
+| [TypeScript (Vue)](https://github.com/vuejs/language-tools)       | `vue-tsc`          |
 
 ```sh
-pnpm i -D typescript oxlint prettier publint eslint markdownlint-cli @typescript/native-preview cspell
+pnpm add -D prettier oxlint typescript
 ```
 
-## Contributing
+## CI
 
-This project is built using [`bun`](https://bun.sh). Demo project uses PNPM.
+In CI, `check` defaults to check-only mode so nothing is modified:
 
-```sh
-# Setup
-bun i
-
-# Build NPM package
-bun run build
-
-# Run checks
-bun check --help
-bun check
-
-# Debug commands used
-DEBUG=1 bun check
+```yaml
+# GitHub Actions
+- name: Run checks
+  run: pnpm check
 ```
 
-### Adding Tools
+## Agent Skills
 
-1. Copy and rename `src/tools/prettier.ts` and `src/tools/prettier.test.ts` accordingly
-2. Implement and update tests for your new tool
-3. Add your tool to the `ALL_TOOLS` array in `src/tools/index.ts`
-4. Add the tool's NPM package to the first section of this README
+The package ships with agent skills in `skills/` that teach coding agents how to use `check`:
+
+- `run-checks` (`skills/run-checks`): run checks and fix problems.
+- `list-tools` (`skills/list-tools`): list enabled tools and the commands that will be ran.

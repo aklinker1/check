@@ -14,15 +14,15 @@ export async function check(options: CheckOptions = {}): Promise<never> {
   const { debug, fix = !isCi, root = cwd } = options;
   const packageJson = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
   if (debug) {
-    process.env.DEBUG = "true";
+    process.env.DEBUG = "check";
   }
   console.log();
   debugLog("Options:" + JSON.stringify(options));
   debugLog("Resolved options:" + JSON.stringify({ debug, fix, root, packageJson }));
 
-  const tools = await findInstalledTools({ root, packageJson });
+  const tools = await findTools(root, packageJson);
   if (tools.length === 0) {
-    if (isDebug) {
+    if (isDebug()) {
       console.log("No tools detected!");
     } else {
       console.log("No tools detected! Run with --debug for more info");
@@ -76,23 +76,49 @@ export async function check(options: CheckOptions = {}): Promise<never> {
 
   // Print files
   const files = Object.entries(
-    problems.reduce<Record<string, number>>((acc, problem) => {
+    problems.reduce<Record<string, { count: number; position: string }>>((acc, problem) => {
       const file = "." + sep + relative(root, problem.file);
-      acc[file] ??= 0;
-      acc[file]++;
+      // Problems are sorted, so the first one seen is the earliest in the file
+      acc[file] ??= {
+        count: 0,
+        position: problem.location ? `${problem.location.line}:${problem.location.column}` : "",
+      };
+      acc[file].count++;
       return acc;
     }, {}),
   );
-  const maxLength = files.reduce((prev, [file]) => Math.max(prev, file.length), 0);
+  const withLocation = (file: string, position: string) =>
+    position ? `${file}:${position}` : file;
+  const maxLength = files.reduce(
+    (prev, [file, { position }]) => Math.max(prev, withLocation(file, position).length),
+    0,
+  );
   console.log();
   console.log("Across " + plural(files.length, "File:", "Files:"));
-  files.forEach(([file, count]) => {
-    console.log(`${cyan(file.padEnd(maxLength, " "))} ${count}`);
+  const maxCountLength = files.reduce(
+    (prev, [, { count }]) => Math.max(prev, String(count).length),
+    0,
+  );
+  files.forEach(([file, { count, position }]) => {
+    const path = withLocation(file, position).padEnd(maxLength, " ");
+    console.log(`${cyan(path)} ${String(count).padStart(maxCountLength, " ")}`);
   });
 
   // Exit based on number of commands that exited with code >= 1
   console.log();
   process.exit(problems.length);
+}
+
+/**
+ * Read the package.json in `root` and return every enabled tool.
+ */
+export async function listTools(root: string = cwd): Promise<Tool[]> {
+  const packageJson = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+  return findTools(root, packageJson);
+}
+
+async function findTools(root: string, packageJson: any): Promise<Tool[]> {
+  return await findInstalledTools({ root, packageJson });
 }
 
 async function findInstalledTools(opts: Parameters<ToolDefinition>[0]): Promise<Tool[]> {
@@ -104,7 +130,7 @@ async function findInstalledTools(opts: Parameters<ToolDefinition>[0]): Promise<
     }),
   );
 
-  if (isDebug) {
+  if (isDebug()) {
     const getTools = (isInstalled: boolean) =>
       status
         .filter((item) => item.isInstalled === isInstalled)
