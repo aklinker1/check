@@ -36,7 +36,7 @@ export const typescript: ToolDefinition = async ({ root, packageJson }): Promise
   return {
     name: mod.name,
     packageName: mod.packageName,
-    checkCommand: mod.cmd,
+    checkCommand: cmd,
     check: async () => execAndParse(cmd, root, parseOutput),
   };
 };
