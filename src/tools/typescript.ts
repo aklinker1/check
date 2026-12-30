@@ -12,12 +12,12 @@ const VUE_TSC = {
   name: "Typescript (Vue)",
   packageName: "vue-tsc",
   bin: "vue-tsc",
-}
+};
 const TYPESCRIPT = {
   name: "Typescript",
   packageName: "typescript",
-  bin: "tsc"
-}
+  bin: "tsc",
+};
 
 export const typescript: ToolDefinition = async ({ root, packageJson }): Promise<Tool> => {
   const isVueTsc = packageJson.devDependencies?.[VUE_TSC.packageName] !== undefined;
@@ -34,7 +34,9 @@ export const typescript: ToolDefinition = async ({ root, packageJson }): Promise
     hasContentMappers ? "--runExternalCode" : undefined,
     "--noEmit",
     "--pretty false",
-  ].filter(Boolean).join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return {
     name: selected.name,
