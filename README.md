@@ -45,7 +45,6 @@ problems found.
 
 - 🔍 Auto-detects tools from your `devDependencies`, no config required
 - ⚡ Runs all tools in parallel
-- 🧩 Unified task list and problem output
 - 🤖 CI aware: fixes problems locally, check-only in CI
 - 🧠 Includes agent skills
 
@@ -68,8 +67,31 @@ your `package.json`'s `devDependencies`:
 | [TypeScript (Vue)](https://github.com/vuejs/language-tools)       | `vue-tsc`          |
 
 ```sh
-pnpm add -D prettier oxlint typescript
+pnpm add -D oxfmt oxlint typescript
 ```
+
+## Tool Behavior
+
+While all tools use my preferred defaults and custom formatters to make parsing their outputs easier, some tools change the command they run based on the project.
+
+To see the full commands `check` will run for your project, run `pnpm check tools`:
+
+```sh
+$ bun src/cli.ts tools
+
+Oxfmt → oxfmt .
+Oxlint → oxlint . --format=unix --deny-warnings --fix
+Publint → publint
+Typescript → tsc --noEmit --pretty false
+```
+
+### TypeScript
+
+| Detected                                  | Effect                          |
+| ----------------------------------------- | ------------------------------- |
+| `vue-tsc` in `devDependencies`            | Runs `vue-tsc` instead of `tsc` |
+| `references` in tsconfig                  | Adds `-b` (build mode)          |
+| `@vue/content-mapper` in `contentMappers` | Adds `--runExternalCode`        |
 
 ## CI
 
